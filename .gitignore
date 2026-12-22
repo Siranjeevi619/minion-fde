@@ -1,0 +1,9 @@
+
+
+.github*
+
+
+.env
+.venv/
+__pycache__/
+*.pyc
