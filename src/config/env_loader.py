@@ -6,7 +6,8 @@ load_dotenv()
 
 model_name = os.getenv("GROQ_MODEL_NAME")
 model_api_key = os.getenv("GROQ_MODEL_API")
+embedding_model_name = os.getenv("EMBEDDING_MODEL_NAME")
 
 
-if model_api_key or model_name:
+if not model_api_key or not model_name:
     raise ValueError("ENV not found")

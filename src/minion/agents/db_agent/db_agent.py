@@ -15,7 +15,6 @@ agent = create_sql_agent(
     llm=llm.model,
     toolkit=toolkit,
     agent_type="tool-calling",
-    verbose=True,
     max_iterations=15,
 )
 
