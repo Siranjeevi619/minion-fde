@@ -9,6 +9,7 @@ The project ships with an 8-table demo schema (departments, employees, customers
 - **PostgreSQL demo database** — 8 related tables with foreign keys, constraints and seed data
 - **SQL agent** (`db_agent`) — LangChain `create_sql_agent` with `SQLDatabaseToolkit`, powered by Groq (`ChatGroq`)
 - **Typed DB access** — SQLAlchemy 2.x engine built from environment variables
+- **Streamlit UI** — chat interface with agent trace, role selector and in-chat approve/reject buttons for support ticket operations
 - **Interactive CLI** — ask questions in natural language, type `exit` to quit
 
 ## Tech stack
@@ -21,6 +22,7 @@ The project ships with an 8-table demo schema (departments, employees, customers
 | Agent | `langchain-classic`, `langchain-community` |
 | Database | PostgreSQL 19 |
 | DB access | SQLAlchemy + `psycopg` |
+| UI | Streamlit |
 
 ## Project structure
 
@@ -41,6 +43,8 @@ minion/
 │           └── db_agent/
 │               ├── db_agent.py   # SQL agent + interactive loop
 │               └── main.py       # Connection smoke test
+├── streamlit_app.py          # Streamlit chat UI
+├── .streamlit/config.toml    # UI theme
 ├── main.py
 ├── pyproject.toml
 └── uv.lock
@@ -138,6 +142,47 @@ you : exit
 ```
 
 > Run the agent with `-m` from the project root. Running the file by path will fail because top-level imports like `from config import db` resolve through the editable install of `src/`.
+
+### Run the Streamlit UI
+
+```bash
+uv run streamlit run streamlit_app.py
+```
+
+The UI opens at http://localhost:8501 and provides:
+
+- **Chat** with the supervisor agent and conversation history
+- **Agent trace** showing which specialist agents were routed and what they returned
+- **Role selector** in the sidebar (`employee`, `support_staff`, `admin`) — sets `USER_ROLE` for the session
+- **Approval flow** — when the operations agent wants to create a support ticket, the chat shows the tool and arguments with **Approve** / **Reject** buttons before anything runs
+- **New conversation** to start a fresh thread
+
+> Start the UI from the project root so relative paths such as `./chroma_db` resolve correctly. Build the RAG vector store first if you plan to ask policy questions.
+
+### Run the supervisor agent
+
+Build the RAG vector store first if you haven't already:
+
+```bash
+uv run python -m src.minion.agents.rag_agent.persist_db
+```
+
+Then start the supervisor, which routes each request to the database,
+policy or operations agent:
+
+```bash
+uv run python -m src.minion.agents.supervisor_agent.supervisor_agent
+```
+
+Examples:
+
+```
+You: How many customers are there?
+You: What is the annual leave policy?
+You: Create a support ticket for customer 1 about a late delivery
+```
+
+Operations such as creating a ticket ask for human approval before running.
 
 ## Example queries worth trying
 
