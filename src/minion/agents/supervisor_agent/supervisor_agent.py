@@ -1,7 +1,6 @@
 import asyncio
 import json
 import logging
-import os
 import sys
 from uuid import uuid4
 
@@ -102,7 +101,36 @@ class SupervisorAgent:
         ]
 
         try:
-            decision = await self.router.ainvoke(messages)
+            decision = None
+
+            attempt_messages = messages
+
+            for attempt in range(2):
+                try:
+                    decision = await self.router.ainvoke(attempt_messages)
+                    break
+                except Exception as exc:
+                    logger.warning(
+                        "Routing attempt %d failed: %s: %s",
+                        attempt + 1,
+                        type(exc).__name__,
+                        exc,
+                    )
+                    attempt_messages = [
+                        *messages,
+                        SystemMessage(
+                            content=(
+                                "Your previous response was invalid. Return a valid "
+                                "RouteDecision object. For delegate mode, tasks must "
+                                "be a JSON list with one task per unique agent. For "
+                                "direct or clarify mode, tasks must be empty and "
+                                "response must be non-empty."
+                            )
+                        ),
+                    ]
+
+            if decision is None:
+                raise RuntimeError("Routing failed after retry")
 
             return {
                 "tasks": [task.model_dump() for task in decision.tasks],
@@ -115,8 +143,9 @@ class SupervisorAgent:
 
         except Exception as exc:
             logger.error(
-                "Routing failed: %s",
+                "Routing failed: %s: %s",
                 type(exc).__name__,
+                exc,
             )
 
             return {
@@ -288,12 +317,6 @@ class SupervisorAgent:
         state: SupervisorState,
         config: RunnableConfig,
     ) -> dict:
-
-        if os.getenv("USER_ROLE") not in {
-            "admin",
-            "support_staff",
-        }:
-            return {"error": "You are not authorized to perform this operation."}
 
         try:
             agent = await self.get_operation_agent()

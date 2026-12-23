@@ -8,6 +8,9 @@ The project ships with an 8-table demo schema (departments, employees, customers
 
 - **PostgreSQL demo database** — 8 related tables with foreign keys, constraints and seed data
 - **SQL agent** (`db_agent`) — LangChain `create_sql_agent` with `SQLDatabaseToolkit`, powered by Groq (`ChatGroq`)
+- **Supervisor agent** — routes requests across database, RAG policy and operations agents
+- **Web search** — DuckDuckGo (`ddgs`) MCP tools exposed through the operations agent, with capped results and output size
+- **Human-in-the-loop ticket creation** — approval required before `create_support_ticket` runs
 - **Typed DB access** — SQLAlchemy 2.x engine built from environment variables
 - **Streamlit UI** — chat interface with agent trace, role selector and in-chat approve/reject buttons for support ticket operations
 - **Interactive CLI** — ask questions in natural language, type `exit` to quit
@@ -179,10 +182,13 @@ Examples:
 ```
 You: How many customers are there?
 You: What is the annual leave policy?
+You: What are the latest developments in artificial intelligence?
 You: Create a support ticket for customer 1 about a late delivery
 ```
 
-Operations such as creating a ticket ask for human approval before running.
+Web searches run through the operations agent using `search_text`, `search_news`
+and related DDGS tools. Operations such as creating a ticket ask for human
+approval before running and require the `support_staff` or `admin` role.
 
 ## Example queries worth trying
 

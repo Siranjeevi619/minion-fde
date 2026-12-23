@@ -1,6 +1,7 @@
+import json
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 AgentName = Literal[
     "rag_agent",
@@ -23,6 +24,23 @@ class RouteDecision(BaseModel):
     )
 
     response: str = ""
+
+    @field_validator("tasks", mode="before")
+    @classmethod
+    def parse_tasks(cls, value):
+        if value is None:
+            return []
+
+        if isinstance(value, str):
+            value = value.strip()
+            if not value:
+                return []
+            try:
+                value = json.loads(value)
+            except json.JSONDecodeError:
+                return []
+
+        return value
 
     @model_validator(mode="after")
     def validate_plan(self):

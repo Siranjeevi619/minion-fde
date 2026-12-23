@@ -29,13 +29,13 @@ ROLE_LABELS = {
 AGENT_LABELS = {
     "db_agent": ("Database", "🗄️"),
     "rag_agent": ("Company policies", "📄"),
-    "operation_agent": ("Operations", "🎫"),
+    "operation_agent": ("Web search & operations", "🌐"),
 }
 
 EXAMPLES = [
     ("Company policy", "What is the annual leave policy?"),
     ("Customers & orders", "Which customers placed the most orders?"),
-    ("Revenue", "What is total revenue per department excluding cancelled orders?"),
+    ("Web search", "What are the latest developments in artificial intelligence?"),
     ("Support ticket", "Create a support ticket for customer 1 about a late delivery"),
 ]
 
@@ -192,10 +192,10 @@ def render_sidebar() -> None:
         st.session_state.role = selected_role
         os.environ["USER_ROLE"] = selected_role
 
-        if selected_role == "employee":
-            st.caption("Employees can query company data and policies, but cannot perform ticket operations.")
-        else:
-            st.caption("Support ticket creation still requires your approval before it runs.")
+        st.caption(
+            "Web search works for every role. Support ticket creation requires "
+            "the support_staff or admin role and your approval."
+        )
 
         st.button(
             "＋ New conversation",
@@ -210,7 +210,7 @@ def render_sidebar() -> None:
             """
             - 🗄️ **Database** — customers, orders, employees, payments
             - 📄 **Policies** — HR and company handbook (RAG)
-            - 🎫 **Operations** — support tickets (human approval)
+            - 🌐 **Web search & operations** — live web search; support tickets (human approval)
             """
         )
 
