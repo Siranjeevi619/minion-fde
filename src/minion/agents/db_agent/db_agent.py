@@ -18,21 +18,12 @@ def create_db_agent():
     )
 
 
-def main():
-    agent = create_db_agent()
+database = SQLDatabase(engine=db.engine)
+toolkit = SQLDatabaseToolkit(db=database, llm=llm.model)
 
-    while True:
-        question = input("\nyou : ")
-
-        if question.lower().strip() == "exit":
-            break
-
-        try:
-            response = agent.invoke({"input": question})
-            print("\n Bot: ", response["output"])
-        except Exception as ex:
-            print("Error :", ex)
-
-
-if __name__ == "__main__":
-    main()
+db_agent = create_sql_agent(
+    llm=llm.model,
+    toolkit=toolkit,
+    agent_type="tool-calling",
+    max_iterations=15,
+)

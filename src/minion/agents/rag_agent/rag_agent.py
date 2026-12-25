@@ -1,7 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
 
-from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_chroma import Chroma
 from langchain_core.tools import tool
@@ -13,8 +12,6 @@ from minion.agents.rag_agent.persist_db import (
     get_embedding_model,
 )
 from minion.agents.rag_agent.prompt import SYSTEM_PROMPT
-
-load_dotenv()
 
 
 @lru_cache(maxsize=1)
@@ -61,7 +58,7 @@ def main():
 
         response = agent.invoke({"messages": [{"role": "user", "content": question}]})
 
-        print("\nAgent:", response["messages"][-1].content)
+        print("\nAgent:", response["messages"][-1].text)
 
 
 if __name__ == "__main__":

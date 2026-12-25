@@ -129,9 +129,9 @@ CUSTOM_CSS = """
 
 @st.cache_resource(show_spinner="Starting Minion…")
 def get_supervisor():
-    from minion.agents.supervisor_agent.supervisor_agent import SupervisorAgent
+    import main as app_graph
 
-    return SupervisorAgent()
+    return app_graph
 
 
 def run_async(coro):

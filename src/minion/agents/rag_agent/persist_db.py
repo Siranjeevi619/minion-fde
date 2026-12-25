@@ -15,7 +15,6 @@ COLLECTION_NAME = "company_policies"
 
 
 def get_document():
-
     print(f"document found: {PDF_PATH}")
     loader = PyPDFLoader(str(PDF_PATH))
     return loader.load()
@@ -24,8 +23,7 @@ def get_document():
 def get_chunks():
     document = get_document()
     splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=300)
-    chunks = splitter.split_documents(documents=document)
-    return chunks
+    return splitter.split_documents(documents=document)
 
 
 @lru_cache(maxsize=1)
@@ -36,10 +34,11 @@ def get_embedding_model():
 def get_existing_count() -> int:
     client = chromadb.PersistentClient(path=CHROMA_DIR)
 
-    try:
-        return client.get_collection(COLLECTION_NAME).count()
-    except chromadb.errors.NotFoundError:
-        return 0
+    for collection in client.list_collections():
+        if collection.name == COLLECTION_NAME:
+            return collection.count()
+
+    return 0
 
 
 def get_vector_store(force: bool = False):
@@ -51,7 +50,7 @@ def get_vector_store(force: bool = False):
             "skipping ingestion."
         )
         print("Run with --force to delete and rebuild the collection.")
-        return None
+        return
 
     if force and existing_count > 0:
         client = chromadb.PersistentClient(path=CHROMA_DIR)
@@ -59,14 +58,13 @@ def get_vector_store(force: bool = False):
         print("Deleted existing collection.")
 
     chunks = get_chunks()
-    vector_store = Chroma.from_documents(
+    Chroma.from_documents(
         documents=chunks,
         embedding=get_embedding_model(),
         collection_name=COLLECTION_NAME,
         persist_directory=CHROMA_DIR,
     )
     print(f"Stored {len(chunks)} chunks in ChromaDB")
-    return vector_store
 
 
 def main():
