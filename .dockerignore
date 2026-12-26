@@ -1,9 +1,16 @@
-
 .venv/
 __pycache__/
 *.pyc
+*.pyo
 .git/
+.github/
 .env
+.env.*
 .pytest_cache/
 .ruff_cache/
 chroma_db/
+db/
+app/
+Dockerfile
+docker-compose.yml
+.dockerignore
