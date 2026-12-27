@@ -1,13 +1,13 @@
 import psycopg
 from dotenv import load_dotenv
 
-from config import env_loader
+from config import settings
 
 load_dotenv()
 
 
 def get_connection():
-    return psycopg.connect(env_loader.database_url)
+    return psycopg.connect(settings.database_url)
 
 
 def insert_ticket(

@@ -1,0 +1,17 @@
+model_list:
+  - model_name: nvidia-large-reasoning-model
+    litellm_params:
+      model: nvidia/nemotron-3-ultra-550b-a55b:free
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: nvidia-fast
+    litellm_params:
+      model: nvidia/nemotron-3.5-lightning:free
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: nvidia-routing-model
+    litellm_params:
+      model: nvidia/nemotron-3.5-super-vl:free
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: fallback-model
+    litellm_params:
+      model: openrouter/free
+      api_key: os.environ/OPENROUTER_API_KEY

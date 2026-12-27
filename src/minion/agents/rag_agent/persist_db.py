@@ -9,7 +9,7 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from config import env_loader
+from config import settings
 
 DATA_DIR = Path("src/minion/agents/rag_agent/data")
 CHROMA_DIR = "./chroma_db"
@@ -18,7 +18,7 @@ COLLECTION_NAME = "company_policies"
 
 @lru_cache(maxsize=1)
 def get_embedding_model():
-    return HuggingFaceEmbeddings(model_name=env_loader.embedding_model_name)
+    return HuggingFaceEmbeddings(model_name=settings.embedding_model_name)
 
 
 def get_vector_store():
